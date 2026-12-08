@@ -60,10 +60,15 @@
   .home-btn.show{display:flex;align-items:center;justify-content:center}
   .home-btn:active{transform:translateY(2px)}
 
-  /* 游戏画布区：铺在 banner 之上，画布保留自己的底色，顶部露出一段 banner */
-  .gamewrap{position:absolute;left:0;right:0;bottom:0;height:75%;background:transparent}
+  /* 游戏画布区：画布保留自己的底色，顶部留一道缝露出 banner */
+  .gamewrap{position:absolute;left:0;right:0;bottom:0;top:25%;background:transparent}
   .stage.menu #game{visibility:hidden}
-  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+  canvas{
+    display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;
+    background:transparent;margin-top:10px;
+    height:calc(100% - 10px);
+  }
+  .stage:not(.menu) .gamewrap{background:#eef3ff}
 
   .overlay{position:absolute;inset:0;z-index:5;display:flex;justify-content:center;padding:6%}
   .overlay.hidden{display:none}
