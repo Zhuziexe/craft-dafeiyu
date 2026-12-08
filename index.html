@@ -7,90 +7,159 @@
 <title>合成大肥鱼 🐟</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bar-h:64px;          /* 标题栏高度 */
+    --gap:12px;            /* 间距 */
+    --pad-top:12px;        /* 顶部留白 */
+  }
   html,body{height:100%}
   body{
     font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
     color:#26304a;
-    background:linear-gradient(165deg,#eef2ff,#dfe7fb 55%,#d3ddf6);
-    display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none;
+    /* 背景图宽铺满；高度超出时保留底部，多余部分从顶部溢出裁掉 */
+    background:#25325a url('banner.jpg') bottom center / 100% auto no-repeat;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;user-select:none;
   }
-  /* 整体 1:1.6：上方 0.4 露出 banner（悬浮条浮在上面），下方 1.2 为游戏画布 */
+  /* ===== 单一宽度来源：stage 由 JS 写入 px，子元素一律 100% ===== */
   .stage{
     position:relative;
-    height:min(100dvh, calc(100vw * 1.6));
-    aspect-ratio:1 / 1.6;
+    width:100vw;
+    height:100dvh;
+    display:flex;flex-direction:column;align-items:center;
     overflow:hidden;
-    background:#25325a url('banner.jpg') center 26% / cover no-repeat;
-    box-shadow:0 16px 50px rgba(40,55,95,.28);
+    background:transparent;
   }
 
-  /* 悬浮顶部条：小胶囊，浮在 banner 上，小半径毛玻璃，不占满整条 */
+  /* 顶部条：宽度恒为 stage 的 100%，与画布同源，不再单独设宽 */
   .topbar{
-    position:absolute;left:12px;right:12px;top:12px;
-    display:none;align-items:center;
+    position:relative;
+    flex:0 0 auto;
+    width:100%;
+    margin-top:var(--pad-top);
+    display:none;
     z-index:6;
   }
-  .stage:not(.menu) .topbar{display:flex}
+  .stage:not(.menu) .topbar{display:block}
   .topbar-inner{
-    width:100%;display:flex;align-items:center;gap:12px;
-    padding:10px 14px;
+    width:100%;height:var(--bar-h);
+    display:flex;align-items:center;
+    gap:8px;
+    padding:0 10px;
     border-radius:10px;
     background:rgba(255,255,255,.16);
     border:1px solid rgba(255,255,255,.55);
-    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
     box-shadow:0 6px 18px rgba(15,25,55,.25);
     color:#fff;
+    overflow:hidden;
   }
-  .tb-score-wrap{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .tb-main{display:flex;align-items:baseline;gap:8px}
-  .tb-main span{font-size:16px;opacity:.9}
-  .tb-main b{font-size:36px;font-weight:900;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.45)}
-  .tb-side{font-size:14px;line-height:1.5;text-align:right;text-shadow:0 1px 4px rgba(0,0,0,.45)}
-  .tb-side b{color:#ffd98a}
-  .tb-next{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.9);object-fit:cover;background:#fff;flex:0 0 auto}
-
-  .home-btn{
-    flex:0 0 auto;display:none;
-    height:40px;padding:0 14px;
-    font-size:15px;font-weight:800;letter-spacing:1px;color:#fff;
+  /* 分数块：固定占比，超长数字缩字而不是撑破 */
+  .tb-score{
+    flex:1 1 auto;min-width:0;
+    display:flex;flex-direction:column;justify-content:center;
+    line-height:1.1;overflow:hidden;
+  }
+  .tb-score .lbl{font-size:11px;opacity:.85;letter-spacing:1px}
+  .tb-score .num{
+    font-size:28px;font-weight:900;
+    text-shadow:0 2px 6px rgba(0,0,0,.45);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  /* 最高分 + 下一个：定宽不缩 */
+  .tb-meta{
+    flex:0 0 auto;
+    display:flex;flex-direction:column;justify-content:center;align-items:flex-end;
+    line-height:1.25;font-size:11px;opacity:.95;
+    text-shadow:0 1px 4px rgba(0,0,0,.45);
+    white-space:nowrap;
+  }
+  .tb-meta b{color:#ffd98a}
+  /* 下一个球预览 */
+  .tb-next{
+    flex:0 0 auto;
+    width:38px;height:38px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.9);
+    object-fit:cover;background:#fff;
+  }
+  /* 标题栏主页按钮：独立样式，绝不被全局 button 规则撑宽 */
+  .topbar .home-btn{
+    flex:0 0 auto;
+    display:none;
+    width:auto;
+    min-width:0;
+    height:36px;
+    padding:0 10px;
+    margin:0;
+    font-family:inherit;
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:1px;
+    line-height:36px;
+    color:#fff;
+    cursor:pointer;
     background:rgba(255,255,255,.22);
     border:1px solid rgba(255,255,255,.8);
-    border-radius:10px;
+    border-radius:8px;
+    box-shadow:none;
+    white-space:nowrap;
   }
-  .home-btn.show{display:flex;align-items:center;justify-content:center}
-  .home-btn:active{transform:translateY(2px)}
+  .topbar .home-btn.show{display:block}
+  .topbar .home-btn:active{transform:translateY(2px)}
 
-  /* 游戏画布区：画布保留自己的底色，顶部留一道缝露出 banner */
-  .gamewrap{position:absolute;left:0;right:0;bottom:0;top:25%;background:transparent}
-  .stage.menu #game{visibility:hidden}
-  canvas{
-    display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;
-    background:transparent;margin-top:10px;
-    height:calc(100% - 10px);
+  /* 画布区：宽度同样 100%，与标题栏完全对齐 */
+  .gamewrap{
+    position:relative;
+    flex:1 1 auto;min-height:0;
+    width:100%;
+    margin-top:var(--gap);
+    display:flex;align-items:flex-start;justify-content:center;
+    overflow:hidden;
   }
-  .stage:not(.menu) .gamewrap{background:#eef3ff}
+  .stage.menu #canvas-shell{visibility:hidden}
+  /* 宽高由 JS 写入固定像素，锁死 1:1.2 */
+  #canvas-shell{
+    position:relative;
+    background:#eef3ff;
+    overflow:hidden;
+    flex:0 0 auto;
+  }
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 
-  .overlay{position:absolute;inset:0;z-index:5;display:flex;justify-content:center;padding:6%}
+  .overlay{
+    position:fixed;inset:0;z-index:5;
+    display:flex;justify-content:center;
+    padding:6%;pointer-events:auto;
+    background:transparent;   /* 全屏弹窗不加遮罩/毛玻璃 */
+  }
   .overlay.hidden{display:none}
   #startScreen{align-items:flex-end;padding-bottom:7%}
   #resultScreen{align-items:center}
 
-  /* 小半径毛玻璃卡片 */
+  /* 主页卡片：与标题栏完全一致的毛玻璃参数 */
   .popup{
-    width:100%;max-width:430px;
+    width:340px;max-width:100%;
     display:flex;flex-direction:column;align-items:stretch;justify-content:center;
     gap:16px;
     padding:22px;
-    border-radius:12px;
+    border-radius:10px;
     background:rgba(255,255,255,.16);
-    border:1px solid rgba(255,255,255,.6);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    box-shadow:0 10px 30px rgba(15,25,55,.3);
+    border:1px solid rgba(255,255,255,.55);
+    backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+    box-shadow:0 6px 18px rgba(15,25,55,.25);
   }
-  .popup h2{font-size:32px;font-weight:900;letter-spacing:2px;color:#fff;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.7)}
-  .popup .desc{font-size:15px;color:#fff;text-align:center;line-height:1.6;text-shadow:0 1px 6px rgba(0,0,0,.75)}
-  .hint{font-size:15px;line-height:1.7;color:#fff;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.8)}
-  button{
+  /* 结算卡片：实底不透明，保证分数清晰可读 */
+  #resultScreen .popup{
+    background:#24325a;
+    border:1px solid rgba(255,255,255,.30);
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+    box-shadow:0 16px 44px rgba(4,10,26,.6);
+  }
+  .popup h2{font-size:30px;font-weight:900;letter-spacing:2px;color:#fff;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .popup .desc{font-size:15px;color:#fff;text-align:center;line-height:1.6;text-shadow:0 1px 5px rgba(0,0,0,.5)}
+  .hint{font-size:14px;line-height:1.7;color:#fff;text-align:center;text-shadow:0 1px 5px rgba(0,0,0,.5)}
+  /* 只作用于弹窗内的按钮，避免污染标题栏里的主页按钮 */
+  .popup button{
     font-family:inherit;cursor:pointer;border:0;outline:none;
     width:100%;padding:15px;
     font-size:20px;font-weight:900;letter-spacing:3px;color:#fff;
@@ -99,26 +168,30 @@
     box-shadow:0 6px 0 #243c8f,0 12px 22px rgba(35,55,120,.3),inset 0 2px 0 rgba(255,255,255,.35);
     transition:transform .1s,box-shadow .1s,filter .12s;
   }
-  button:hover{filter:brightness(1.06)}
-  button:active{transform:translateY(4px);box-shadow:0 2px 0 #243c8f,0 5px 12px rgba(35,55,120,.3),inset 0 2px 0 rgba(255,255,255,.3)}
-  .secondary{margin-top:0;background:linear-gradient(180deg,#8ea4d8,#7187c4 60%,#5d73b0);box-shadow:0 5px 0 #43568c,0 10px 18px rgba(35,55,120,.25),inset 0 2px 0 rgba(255,255,255,.3)}
+  .popup button:hover{filter:brightness(1.06)}
+  .popup button:active{transform:translateY(4px);box-shadow:0 2px 0 #243c8f,0 5px 12px rgba(35,55,120,.3),inset 0 2px 0 rgba(255,255,255,.3)}
+  .popup .secondary{margin-top:0;background:linear-gradient(180deg,#8ea4d8,#7187c4 60%,#5d73b0);box-shadow:0 5px 0 #43568c,0 10px 18px rgba(35,55,120,.25),inset 0 2px 0 rgba(255,255,255,.3)}
   .score-box{
     display:flex;justify-content:space-around;gap:12px;
     padding:12px;border-radius:10px;
-    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.6);
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
   }
-  .score-box div{font-size:14px;color:#fff;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.65)}
-  .score-box b{display:block;margin-top:4px;font-size:28px;color:#ffd98a;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.55)}
-  .rank{font-size:14px;color:#fff;text-align:center;min-height:18px;text-shadow:0 1px 5px rgba(0,0,0,.75)}
+  .score-box div{font-size:14px;color:#dbe4fb;text-align:center}
+  .score-box b{display:block;margin-top:4px;font-size:28px;color:#ffd98a;font-weight:900}
+  .rank{font-size:14px;color:#dbe4fb;text-align:center;min-height:18px}
 </style>
 </head>
 <body>
 <div class="stage menu" id="stage">
   <div class="topbar">
     <div class="topbar-inner">
-      <div class="tb-score-wrap">
-        <div class="tb-main"><span>得分</span><b id="tbScore">0</b></div>
-        <div class="tb-side">最高 <b id="tbBest">0</b><br><span id="tbNextText">下一个 LV1</span></div>
+      <div class="tb-score">
+        <span class="lbl">得分</span>
+        <span class="num" id="tbScore">0</span>
+      </div>
+      <div class="tb-meta">
+        <span>最高 <b id="tbBest">0</b></span>
+        <span id="tbNextText">下一个 LV1</span>
       </div>
       <img id="tbNextImg" class="tb-next" src="01.webp" alt="下一个">
       <button id="homeBtn" class="home-btn">主页</button>
@@ -126,12 +199,14 @@
   </div>
 
   <div class="gamewrap">
-    <canvas id="game"></canvas>
+    <div id="canvas-shell">
+      <canvas id="game"></canvas>
+    </div>
 
     <div id="startScreen" class="overlay">
       <div class="popup">
         <h2>合成大肥鱼</h2>
-        <p class="hint">同级相撞合成升级，六级会吃掉一级，合成 10 级通关</p>
+        <p class="hint">同级相撞合成升级，合成大肥鱼通关</p>
         <button id="startBtn">开始游戏</button>
       </div>
     </div>
@@ -180,13 +255,42 @@ var resultRank = document.getElementById('resultRank');
 var finalScore = document.getElementById('finalScore');
 var finalBest = document.getElementById('finalBest');
 
+var BAR_H = 64, PAD_TOP = 12, GAP = 12;
+
 function fitCanvas(){
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
+  layout();
 }
+
+/* 单一宽度来源：只给 stage 写宽度，标题栏与画布区都用 width:100% 跟随 */
+function layout(){
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var availH = vh - PAD_TOP - BAR_H - GAP;
+  if (availH < 160) availH = vh * 0.7;
+
+  var w = Math.floor(Math.min(vw, availH * 5 / 6));
+  var h = Math.round(w * 6 / 5);                  // 严格 1:1.2
+
+  var st = document.getElementById('stage');
+  var shell = document.getElementById('canvas-shell');
+
+  if (st){
+    st.style.width = w + 'px';
+    st.style.height = vh + 'px';
+  }
+  if (shell){                                     // 画布尺寸用显式像素，锁死比例
+    shell.style.width = w + 'px';
+    shell.style.height = h + 'px';
+  }
+}
+
 fitCanvas();
 window.addEventListener('resize', fitCanvas);
+window.addEventListener('orientationchange', function(){
+  setTimeout(fitCanvas, 120);
+});
 function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
 
 /* ============ 图片（同目录 webp） ============ */
@@ -239,6 +343,7 @@ function startGame(){
   resultScreen.classList.add('hidden');
   homeBtn.classList.add('show');
   updateTopBar();
+  layout();                 // 标题栏由隐藏变显示，重算宽度
 }
 function goHome(){
   state = 'menu'; dragging = false; dragPointer = null;
@@ -321,22 +426,22 @@ function resolvePair(a, b){
   if (dist < 0.0001){ dx = 0; dy = -1; dist = 1; }
   var nx = dx / dist, ny = dy / dist, pen = minD - dist;
 
-  /* 硬性分离：按质量反比完全推开，多次迭代后零重叠 */
-  var ma = a.r * a.r, mb = b.r * b.r, inv = 1 / (ma + mb);
-  var wa = ma * inv, wb = mb * inv;
-  a.x -= nx * pen * wa; a.y -= ny * pen * wa;
-  b.x += nx * pen * wb; b.y += ny * pen * wb;
+  /* 硬性分离：按质量反比完全推开 */
+  var ma = a.r * a.r, mb = b.r * b.r;
+  var ima = 1 / ma, imb = 1 / mb, imSum = ima + imb;
+  a.x -= nx * pen * (ima / imSum); a.y -= ny * pen * (ima / imSum);
+  b.x += nx * pen * (imb / imSum); b.y += ny * pen * (imb / imSum);
 
   var rvx = b.vx - a.vx, rvy = b.vy - a.vy, vn = rvx * nx + rvy * ny;
   if (vn < 0){
     var e = (-vn > REST_MIN) ? REST_E : 0;
-    var j = -(1 + e) * vn * inv;
-    a.vx -= j * nx * wa; a.vy -= j * ny * wa;
-    b.vx += j * nx * wb; b.vy += j * ny * wb;
+    var j = -(1 + e) * vn / imSum;
+    a.vx -= j * nx * ima; a.vy -= j * ny * ima;
+    b.vx += j * nx * imb; b.vy += j * ny * imb;
     var tx = -ny, ty = nx, vt = rvx * tx + rvy * ty;
-    var jt = clamp(-vt * inv, -MU * j, MU * j);
-    a.vx -= jt * tx * wa; a.vy -= jt * ty * wa;
-    b.vx += jt * tx * wb; b.vy += jt * ty * wb;
+    var jt = clamp(-vt / imSum, -MU * j, MU * j);
+    a.vx -= jt * tx * ima; a.vy -= jt * ty * ima;
+    b.vx += jt * tx * imb; b.vy += jt * ty * imb;
   }
   return true;
 }
